@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Library Management System</h1>
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Books</h3>
+                    <p id="totalBooks">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Available</h3>
+                    <p id="availableBooks">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Issued</h3>
+                    <p id="issuedBooks">0</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Add Book Section -->
+            <div class="form-section">
+                <h2>➕ Add New Book</h2>
+                <form id="addBookForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bookId">Book ID *</label>
+                            <input type="text" id="bookId" placeholder="e.g., B001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookName">Book Name *</label>
+                            <input type="text" id="bookName" placeholder="Enter book name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="author">Author *</label>
+                            <input type="text" id="author" placeholder="Enter author name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Non-Fiction">Non-Fiction</option>
+                                <option value="Science">Science</option>
+                                <option value="Technology">Technology</option>
+                                <option value="History">History</option>
+                                <option value="Biography">Biography</option>
+                                <option value="Self-Help">Self-Help</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Add Book</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter and Search Section -->
+            <div class="filter-section">
+                <div class="search-group">
+                    <input type="text" id="searchInput" placeholder="🔍 Search by Book Name or Author...">
+                </div>
+                <div class="filter-group">
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-Fiction">Non-Fiction</option>
+                        <option value="Science">Science</option>
+                        <option value="Technology">Technology</option>
+                        <option value="History">History</option>
+                        <option value="Biography">Biography</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="Available">Available</option>
+                        <option value="Issued">Issued</option>
+                    </select>
+                    <select id="sortSelect">
+                        <option value="">Sort By</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="author-asc">Author (A-Z)</option>
+                        <option value="author-desc">Author (Z-A)</option>
+                        <option value="category-asc">Category (A-Z)</option>
+                        <option value="id-asc">Book ID (Asc)</option>
+                        <option value="id-desc">Book ID (Desc)</option>
+                    </select>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-info" onclick="exportData()">📥 Export Data</button>
+                    <button type="button" class="btn btn-warning" onclick="clearAllFilters()">🔄 Reset Filters</button>
+                </div>
+            </div>
+
+            <!-- Books Table Section -->
+            <div class="table-section">
+                <div class="table-header">
+                    <h2>📖 Book Collection</h2>
+                    <button type="button" class="btn btn-danger" onclick="clearAllBooks()">Clear All Books</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Book ID</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Author</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Issued To</th>
+                                <th scope="col">Issue Date</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookTableBody">
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    <div class="empty-icon">📚</div>
+                                    <h3>No books available</h3>
+                                    <p>Start by adding your first book above</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Book Modal -->
+    <div id="issueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📤 Issue Book</h3>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="issueBookName" class="book-info"></p>
+                <div class="form-group">
+                    <label for="studentName">Student Name *</label>
+                    <input type="text" id="studentName" placeholder="Enter student name" required>
+                </div>
+                <div class="form-group">
+                    <label for="rollNo">Roll Number *</label>
+                    <input type="text" id="rollNo" placeholder="Enter roll number" required>
+                </div>
+                <div class="form-group">
+                    <label for="issueDate">Issue Date *</label>
+                    <input type="date" id="issueDate" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" onclick="confirmIssue()">Issue Book</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ Edit Book</h3>
+                <span class="close-btn" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="editBookId">Book ID *</label>
+                    <input type="text" id="editBookId" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="editBookName">Book Name *</label>
+                    <input type="text" id="editBookName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAuthor">Author *</label>
+                    <input type="text" id="editAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="editCategory">Category *</label>
+                    <select id="editCategory" required>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-Fiction">Non-Fiction</option>
+                        <option value="Science">Science</option>
+                        <option value="Technology">Technology</option>
+                        <option value="History">History</option>
+                        <option value="Biography">Biography</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="confirmEdit()">Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📖 Book Details</h3>
+                <span class="close-btn" onclick="closeViewModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="bookDetails"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
